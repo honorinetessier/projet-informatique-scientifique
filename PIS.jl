@@ -15,7 +15,6 @@ gestion du git :
 4) historique des commits 
 - git log --oneline
 =#
-println("hello world !") 
 
 
 #= PARTIE 1 (40h)
@@ -40,6 +39,7 @@ println("hello world !")
 #https://en.wikibooks.org/wiki/Introducing_Julia/Dictionaries_and_sets --- dictionnaire
 #https://docs.julialang.org/en/v1/base/strings/?utm_source=chatgpt.com --- string pour traintement de texte 
 
+#fonction lire_map qui créer une matrice des coûts à partir d'un fichier map
 function lire_map(fichier)
     height = 0
     width = 0
@@ -78,11 +78,7 @@ end
 
 
 
-if length(ARGS) < 1
-    println("il manque la map en argument")
-    exit()
+function main(map) 
+    m = lire_map(map)
+    print(m)
 end
-
-name_map = ARGS[1]
-m = lire_map(name_map)
-print(m)
