@@ -1,3 +1,5 @@
+using DataStructures
+
 #= projet d'informatique scientifique 
 gestion du git :
 
@@ -39,6 +41,13 @@ gestion du git :
 #https://en.wikibooks.org/wiki/Introducing_Julia/Dictionaries_and_sets --- dictionnaire
 #https://docs.julialang.org/en/v1/base/strings/?utm_source=chatgpt.com --- string pour traintement de texte 
 
+
+#sturcture Tuple pour gérer les coordonnées 
+struct Coord  
+    x::Int64
+    y::Int64
+end 
+
 #fonction lire_map qui créer une matrice des coûts à partir d'un fichier map
 function lire_map(fichier)
     height = 0
@@ -77,8 +86,75 @@ function lire_map(fichier)
 end
 
 
+#fonction BFS , utulisation de stack pour implémenter la pile 
+#https://juliacollections.github.io/DataStructures.jl/v0.9/stack_and_queue.html
+#https://fr.linkedin.com/pulse/cours-de-julia-9-les-tableaux-maxime-forriez-ph-d-vazsc cours tableaux 
+function BFS(fname::String, D::Coord, A::Coord)
+    map = lire_map(fname)
+    #test si les coordonnées sont des zones impossibles
+    if map[D.x,D.y]==Inf || map[A.x,A.y]==Inf
+        println("zone de départ ou d'arrivé impossible ! ")
+        return nothing
+    end
 
-function main(map) 
-    m = lire_map(map)
-    print(m)
+    visite = zeros(Int, size(map))
+    Q = Queue{Coord}()
+    enqueue!(Q, D)
+    visite[D.x, D.y] = 1
+    parent = Dict{Coord, Coord}()
+    nb_visite = 0
+
+    while !isempty(Q)
+        courant = dequeue!(Q)
+        nb_visite += 1
+
+        if courant == A
+            break
+        end
+
+        voisin = [Coord(courant.x, courant.y-1),
+                  Coord(courant.x-1, courant.y),
+                  Coord(courant.x, courant.y+1),
+                  Coord(courant.x+1, courant.y)]
+
+        filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
+
+        for v in voisin
+            if map[v.x, v.y] != Inf && visite[v.x, v.y] != 1
+                visite[v.x, v.y] = 1
+                parent[v] = courant
+                enqueue!(Q, v)
+            end
+        end
+    end
+
+    if visite[A.x, A.y] == 0
+        println("aucun chemin trouvé :(")
+        return nothing
+    end
+
+    chemin = Vector{Coord}()
+    courant = A
+    while courant != D
+        push!(chemin, courant)
+        courant = parent[courant]
+    end
+    push!(chemin, D)
+
+    s = ""
+    d = 0
+    for i in chemin
+        s = string(i) * " -> " * s
+        d += 1
+    end
+    s = s[1:end-3] #pour enlever la dernière fleche 
+
+    println("- Distance ", string(D), "->", string(A), " : ", d-1)
+    println("- Mesure de l'activité de l'algorithme : ", nb_visite)
+    println("- Chemin ", string(D), "->", string(A), " : ", s)
+end
+
+#fonction main avec le nom du chemin du fichier contenant la map
+function main() 
+   BFS("test.map",Coord(6,10),Coord(7,5))
 end
