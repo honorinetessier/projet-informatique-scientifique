@@ -43,7 +43,7 @@ gestion du git :
 
 
 #sturcture Tuple pour gérer les coordonnées 
-struct Coord  
+struct Cord  
     x::Int64
     y::Int64
 end 
@@ -89,7 +89,7 @@ end
 #fonction BFS , utulisation de stack pour implémenter la pile 
 #https://juliacollections.github.io/DataStructures.jl/v0.9/stack_and_queue.html
 #https://fr.linkedin.com/pulse/cours-de-julia-9-les-tableaux-maxime-forriez-ph-d-vazsc cours tableaux 
-function BFS(fname::String, D::Coord, A::Coord)
+function BFS(fname::String, D::Cord, A::Cord)
     map = lire_map(fname)
     #test si les coordonnées sont des zones impossibles
     if map[D.x,D.y]==Inf || map[A.x,A.y]==Inf
@@ -98,10 +98,10 @@ function BFS(fname::String, D::Coord, A::Coord)
     end
 
     visite = zeros(Int, size(map))
-    Q = Queue{Coord}()
+    Q = Queue{Cord}()
     enqueue!(Q, D)
     visite[D.x, D.y] = 1
-    parent = Dict{Coord, Coord}()
+    parent = Dict{Cord, Cord}()
     nb_visite = 0
 
     while !isempty(Q)
@@ -112,10 +112,10 @@ function BFS(fname::String, D::Coord, A::Coord)
             break
         end
 
-        voisin = [Coord(courant.x, courant.y-1),
-                  Coord(courant.x-1, courant.y),
-                  Coord(courant.x, courant.y+1),
-                  Coord(courant.x+1, courant.y)]
+        voisin = [Cord(courant.x, courant.y-1),
+                  Cord(courant.x-1, courant.y),
+                  Cord(courant.x, courant.y+1),
+                  Cord(courant.x+1, courant.y)]
 
         filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
 
@@ -133,7 +133,7 @@ function BFS(fname::String, D::Coord, A::Coord)
         return nothing
     end
 
-    chemin = Vector{Coord}()
+    chemin = Vector{Cood}()
     courant = A
     while courant != D
         push!(chemin, courant)
@@ -154,7 +154,96 @@ function BFS(fname::String, D::Coord, A::Coord)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
 end
 
+#fonction dijkstra
+#https://juliacollections.github.io/DataStructures.jl/latest/priority-queue/ documentation pour le tas min
+function Dijkstra(fname::String, D::Cord, A::Cord)
+    map=lire_map(fname)
+
+    if map[D.x,D.y]==Inf || map[A.x,A.y]==Inf
+        println("zone de départ ou d'arrivé impossible ! ")
+        return nothing
+    end
+    #pour la distance comme il faut récupérer le minimum il est plus intéressant d'utiliser un tas min (de la bibli datastructures )
+    dist=PriorityQueue{Cord,Float64}() #on met pas Int car Inf
+    for i in size(map,1)
+        for j in size(map,2)
+            dist[Cord(i,j)]= Inf
+        end
+    end
+    permanent=fill(false,size(map))
+    precedent=Dict{Cord,Cord}()
+
+    dist[D]=0
+    nb_visite=0
+
+    while false in permanent 
+        u=nothing
+        for cord in keys(dist)
+            if permanent[cord] == false 
+                u=cord 
+                break
+            end
+        end 
+
+        if dist[u]==Inf ||u===nothing 
+            break
+        end
+
+        permanent[u]=true
+        nb_visite+=1
+        if u == A 
+            break
+        end
+
+        #on prends voisin on enlève ce qu'on ne veut pas 
+        voisin = [Cord(u.x, u.y-1),
+                  Cord(u.x-1, u.y),
+                  Cord(u.x, u.y+1),
+                  Cord(u.x+1, u.y)]
+
+        filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
+        filter!(v -> permanent[v]==true, voisin)
+        filter!(v -> map[v]==Inf, voisin)
+        
+        #pour chaque voisin on calcul le cout et on compare avec celui de v et on met à jour si besoin
+        for v in voisin
+            nouveau_cout = dist[u] + map[v]
+            if nouveau_cout < dist[v]
+                dist[v] = nouveau_cout
+                precedent[v]=u
+            end
+        end
+    end
+
+    if dist[A]==Inf
+        println("aucun chemin trouvé :(")
+        return nothing
+    end
+
+    chemin = Vector{Cood}()
+    courant = A
+    while courant != D
+        push!(chemin, courant)
+        courant = precedent[courant]
+    end
+    push!(chemin, D)
+
+    s = ""
+    d = 0
+    for i in chemin
+        s = string(i) * " -> " * s
+        d += 1
+    end
+    s = s[1:end-3] 
+
+    println("- Distance ", string(D), "->", string(A), " : ", dist[A])
+    println("- Mesure de l'activité de l'algorithme : ", nb_visite)
+    println("- Chemin ", string(D), "->", string(A), " : ", s)
+    
+
+end
+
 #fonction main avec le nom du chemin du fichier contenant la map
 function main() 
-   BFS("test.map",Coord(6,10),Coord(7,5))
+   Dijkstra("test.map",Cord(6,10),Cord(7,5))
 end
