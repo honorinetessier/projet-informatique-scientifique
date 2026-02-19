@@ -165,7 +165,7 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
         return nothing
     end
 
-    dist_a = 0
+    dist_a = Inf
 
     
     #pour la distance comme il faut récupérer le minimum il est plus intéressant d'utiliser un tas min (de la bibli datastructures )
@@ -182,7 +182,7 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
     dist[D]=0
     nb_visite=0
     
-    while !isempty(dist)
+    while !isempty(dist) #ici on ne fait pas de while false in permanant car cela teste toute la matrice à chaque itération ce qui est beaucoup trop lourd
         (u,c_u) = peek(dist) #on fait sinon on ne peux plus accéder au cout 
         dequeue!(dist)
         
@@ -244,12 +244,206 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
     println("- Distance ", string(D), "->", string(A), " : ", dist_a)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
-    
-    println("fini")
-
 end
+
+#fonction A* 
+function Astar(fname::String, D::Cord, A::Cord)
+    if D.x == A.x && D.y == A.y
+        println("- Distance : 0")
+        println("- Activité : 0")
+        println("- Chemin : ", string(D))
+        return nothing
+    end
+    
+    map = lire_map(fname)
+    
+    if map[D.x,D.y] == Inf || map[A.x,A.y] == Inf
+        println("zone de départ ou d'arrivé impossible ! ")
+        return nothing
+    end
+    
+    dist_a = Inf
+    g = fill(Inf, size(map))
+    g[D.x, D.y] = 0.0
+    
+    dist = PriorityQueue{Cord, Float64}()
+    for i in 1:size(map,1)
+        for j in 1:size(map,2)
+            dist[Cord(i,j)] = Inf
+        end
+    end
+    
+    permanent = fill(false, size(map))
+    precedent = Dict{Cord, Cord}()
+    dist[D] = h(D, A)
+    nb_visite = 0
+    
+    while !isempty(dist)
+        (u, c_u) = peek(dist)
+        dequeue!(dist)
+        
+        if permanent[u.x, u.y] == false
+            if g[u.x, u.y] == Inf  
+                break
+            end
+            
+            permanent[u.x, u.y] = true
+            nb_visite += 1
+            
+            if u == A
+                dist_a = g[u.x, u.y] 
+                break
+            end
+            
+            voisin = [Cord(u.x, u.y-1),
+                      Cord(u.x-1, u.y),
+                      Cord(u.x, u.y+1),
+                      Cord(u.x+1, u.y)]
+            
+            filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
+            filter!(v -> permanent[v.x, v.y] == false, voisin)
+            filter!(v -> map[v.x, v.y] != Inf, voisin)
+            
+            for v in voisin
+                nouveau_cout = g[u.x, u.y] + map[v.x, v.y]  
+                
+                if nouveau_cout < g[v.x, v.y]  
+                    g[v.x, v.y] = nouveau_cout  
+                    dist[v] = nouveau_cout + h(v, A)
+                    precedent[v] = u
+                end
+            end
+        end
+    end
+    
+    if dist_a == Inf
+        println("aucun chemin trouvé :(")
+        return nothing
+    end
+    
+    chemin = Vector{Cord}()
+    courant = A
+    while courant != D
+        push!(chemin, courant)
+        courant = precedent[courant]
+    end
+    push!(chemin, D)
+    
+    s = ""
+    for i in chemin
+        s = string(i) * " -> " * s
+    end
+    s = s[1:end-4]
+    
+    println("- Distance ", string(D), "->", string(A), " : ", dist_a)
+    println("- Mesure de l'activité de l'algorithme : ", nb_visite)
+    println("- Chemin ", string(D), "->", string(A), " : ", s)
+end
+
+#fonction glouton 
+function Glouton(fname::String, D::Cord, A::Cord)
+    if D.x == A.x && D.y == A.y
+        println("- Distance : 0")
+        println("- Activité : 0")
+        println("- Chemin : ", string(D))
+        return nothing
+    end
+    
+    map = lire_map(fname)
+    
+    if map[D.x,D.y] == Inf || map[A.x,A.y] == Inf
+        println("zone de départ ou d'arrivé impossible ! ")
+        return nothing
+    end
+    
+    dist_a = Inf
+    g = fill(Inf, size(map))
+    g[D.x, D.y] = 0.0
+    
+    dist = PriorityQueue{Cord, Float64}()
+    for i in 1:size(map,1)
+        for j in 1:size(map,2)
+            dist[Cord(i,j)] = Inf
+        end
+    end
+    
+    permanent = fill(false, size(map))
+    precedent = Dict{Cord, Cord}()
+    dist[D] = h(D, A)
+    nb_visite = 0
+    
+    while !isempty(dist)
+        (u, c_u) = peek(dist)
+        dequeue!(dist)
+        
+        if permanent[u.x, u.y] == false
+            if g[u.x, u.y] == Inf 
+                break
+            end
+            
+            permanent[u.x, u.y] = true
+            nb_visite += 1
+            
+            if u == A
+                dist_a = g[u.x, u.y]  
+                break
+            end
+            
+            voisin = [Cord(u.x, u.y-1),
+                      Cord(u.x-1, u.y),
+                      Cord(u.x, u.y+1),
+                      Cord(u.x+1, u.y)]
+            
+            filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
+            filter!(v -> permanent[v.x, v.y] == false, voisin)
+            filter!(v -> map[v.x, v.y] != Inf, voisin)
+            
+            for v in voisin
+                nouveau_cout = g[u.x, u.y] + map[v.x, v.y]  
+                
+                if nouveau_cout < g[v.x, v.y]  
+                    g[v.x, v.y] = nouveau_cout  
+                    dist[v] =  h(v, A)
+                    precedent[v] = u
+                end
+            end
+        end
+    end
+    
+    if dist_a == Inf
+        println("aucun chemin trouvé :(")
+        return nothing
+    end
+    
+    chemin = Vector{Cord}()
+    courant = A
+    while courant != D
+        push!(chemin, courant)
+        courant = precedent[courant]
+    end
+    push!(chemin, D)
+    
+    s = ""
+    for i in chemin
+        s = string(i) * " -> " * s
+    end
+    s = s[1:end-4]
+    
+    println("- Distance ", string(D), "->", string(A), " : ", dist_a)
+    println("- Mesure de l'activité de l'algorithme : ", nb_visite)
+    println("- Chemin ", string(D), "->", string(A), " : ", s)
+    println("fini")
+end
+
+
+
+#fonction heuristique pour l'algo A* et glouton 
+function h(D::Cord,A::Cord)
+    return abs(D.x-A.x)+abs(D.y-A.y)
+end
+
 
 #fonction main avec le nom du chemin du fichier contenant la map
 function main() 
-   Dijkstra("test.map",Cord(10,1),Cord(2,9))
+   Glouton("test.map",Cord(10,1),Cord(2,9))
 end
