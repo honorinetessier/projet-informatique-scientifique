@@ -134,7 +134,7 @@ function BFS(fname::String, D::Cord, A::Cord)
         return nothing
     end
 
-    chemin = Vector{Cood}()
+    chemin = Vector{Cord}()
     courant = A
     while courant != D
         push!(chemin, courant)
@@ -215,6 +215,7 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
                     precedent[v] = u
                 end
             end
+
         end
     end
 
@@ -241,7 +242,8 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
     s = s[1:end-3] 
 
    
-    println("- Distance ", string(D), "->", string(A), " : ", dist_a)
+    println("- Distance ", string(D), "->", string(A), " : ", d-1)
+    println("- Coût : ",dist_a)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
 end
@@ -330,12 +332,15 @@ function Astar(fname::String, D::Cord, A::Cord)
     push!(chemin, D)
     
     s = ""
+    d = 0
     for i in chemin
         s = string(i) * " -> " * s
+        d += 1
     end
     s = s[1:end-4]
     
-    println("- Distance ", string(D), "->", string(A), " : ", dist_a)
+    println("- Distance ", string(D), "->", string(A), " : ", d-1)
+    println("- Coût : ",dist_a)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
 end
@@ -424,12 +429,15 @@ function Glouton(fname::String, D::Cord, A::Cord)
     push!(chemin, D)
     
     s = ""
+    d = 0
     for i in chemin
         s = string(i) * " -> " * s
+        d += 1
     end
     s = s[1:end-4]
     
-    println("- Distance ", string(D), "->", string(A), " : ", dist_a)
+    println("- Distance ", string(D), "->", string(A), " : ", d-1)
+    println("- Coût : ",dist_a)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
     println("fini")
@@ -445,5 +453,6 @@ end
 
 #fonction main avec le nom du chemin du fichier contenant la map
 function main() 
-   Glouton("test.map",Cord(10,1),Cord(2,9))
+    Astar("test.map",Cord(1,4),Cord(10,1))
+  # Dijkstra("map/dao-map/brc101d.map",Cord(279,1),Cord(476,25))
 end
