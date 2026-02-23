@@ -1,5 +1,6 @@
 using DataStructures
 
+
 #= projet d'informatique scientifique 
 gestion du git :
 
@@ -150,9 +151,16 @@ function BFS(fname::String, D::Cord, A::Cord)
     end
     s = s[1:end-3] #pour enlever la dernière fleche 
 
+    cout = 0
+    for cord in chemin 
+        cout += map[cord.x,cord.y]
+    end 
+
     println("- Distance ", string(D), "->", string(A), " : ", d-1)
+    println("- Coût : ",cout)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
+    println(" - Temps d'éxecution : ")
 end
 
 #fonction dijkstra
@@ -246,6 +254,7 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
     println("- Coût : ",dist_a)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
+
 end
 
 #fonction A* 
@@ -452,7 +461,9 @@ end
 
 
 #fonction main avec le nom du chemin du fichier contenant la map
+
 function main() 
-    Astar("test.map",Cord(1,4),Cord(10,1))
-  # Dijkstra("map/dao-map/brc101d.map",Cord(279,1),Cord(476,25))
+    #Glouton("test.map",Cord(1,4),Cord(10,1))
+
+  BFS("map/dao-map/brc101d.map",Cord(279,1),Cord(476,25))
 end
