@@ -89,7 +89,6 @@ end
 
 #fonction BFS , utulisation de stack pour implémenter la pile 
 #https://juliacollections.github.io/DataStructures.jl/v0.9/stack_and_queue.html
-#https://fr.linkedin.com/pulse/cours-de-julia-9-les-tableaux-maxime-forriez-ph-d-vazsc cours tableaux 
 function BFS(fname::String, D::Cord, A::Cord)
     map = lire_map(fname)
     #test si les coordonnées sont des zones impossibles
