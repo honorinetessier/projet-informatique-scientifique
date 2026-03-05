@@ -87,7 +87,7 @@ function lire_map(fichier)
 end
 
 
-#fonction BFS , utulisation de stack pour implémenter la pile 
+#fonction BFS , utulisation de Queue pour implémenter la file 
 #https://juliacollections.github.io/DataStructures.jl/v0.9/stack_and_queue.html
 function BFS(fname::String, D::Cord, A::Cord)
     map = lire_map(fname)
@@ -159,7 +159,6 @@ function BFS(fname::String, D::Cord, A::Cord)
     println("- Coût : ",cout)
     println("- Mesure de l'activité de l'algorithme : ", nb_visite)
     println("- Chemin ", string(D), "->", string(A), " : ", s)
-    println(" - Temps d'éxecution : ")
 end
 
 #fonction dijkstra
@@ -459,7 +458,7 @@ function h(D::Cord,A::Cord)
 end
 
 
-#fonction main avec le nom du chemin du fichier contenant la map
+#fonction main avec le nom du chemin du fichier contenant la map pour test 
 
 function main() 
     #Glouton("test.map",Cord(1,4),Cord(10,1))
