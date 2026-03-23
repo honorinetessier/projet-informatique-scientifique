@@ -175,22 +175,22 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
 
     
     #pour la distance comme il faut récupérer le minimum il est plus intéressant d'utiliser un tas min (de la bibli datastructures )
-    dist=PriorityQueue{Cord,Float64}() #on met pas Int car Inf
+    pq=PriorityQueue{Cord,Float64}() #on met pas Int car Inf
     for i in 1:size(map,1)
         for j in 1:size(map,2)
-            dist[Cord(i,j)]= Inf
+            pq[Cord(i,j)]= Inf
         end
     end
     
     permanent=fill(false,size(map))
     precedent=Dict{Cord,Cord}()
 
-    dist[D]=0
+    pq[D]=0
     nb_visite=0
     
-    while !isempty(dist) #ici on ne fait pas de while false in permanant car cela teste toute la matrice à chaque itération ce qui est beaucoup trop lourd
-        (u,c_u) = peek(dist) #on fait sinon on ne peux plus accéder au cout 
-        dequeue!(dist)
+    while !isempty(pq) #ici on ne fait pas de while false in permanant car cela teste toute la matrice à chaque itération ce qui est beaucoup trop lourd
+        (u,c_u) = peek(pq) #on fait sinon on ne peux plus accéder au cout 
+        dequeue!(pq)
         
         if permanent[u.x, u.y] == false  # traiter seulement si non permanent
             if c_u == Inf
@@ -216,8 +216,8 @@ function Dijkstra(fname::String, D::Cord, A::Cord)
             
             for v in voisin
                 nouveau_cout = c_u + map[v.x, v.y]
-                if nouveau_cout < dist[v]
-                    dist[v] = nouveau_cout
+                if nouveau_cout < pq[v]
+                    pq[v] = nouveau_cout
                     precedent[v] = u
                 end
             end
@@ -271,32 +271,32 @@ function Astar(fname::String, D::Cord, A::Cord)
         return nothing
     end
     
-    dist_a = Inf
-    g = fill(Inf, size(map))
+    dist_a = Inf #stocke le coup final 
+    g = fill(Inf, size(map)) #matrice des couts réelle depuis le départ
     g[D.x, D.y] = 0.0
     
-    dist = PriorityQueue{Cord, Float64}()
+    pq = PriorityQueue{Cord, Float64}() #stocke les positions à explorer
     for i in 1:size(map,1)
         for j in 1:size(map,2)
-            dist[Cord(i,j)] = Inf
+            pq[Cord(i,j)] = Inf
         end
     end
     
-    permanent = fill(false, size(map))
-    precedent = Dict{Cord, Cord}()
-    dist[D] = h(D, A)
+    permanent = fill(false, size(map)) #matrice des noeuds déjà traité 
+    precedent = Dict{Cord, Cord}() #pour reconstruire le chemin
+    pq[D] = h(D, A)
     nb_visite = 0
     
-    while !isempty(dist)
-        (u, c_u) = peek(dist)
-        dequeue!(dist)
+    while !isempty(pq)
+        (u, c_u) = peek(pq)
+        dequeue!(pq)
         
-        if permanent[u.x, u.y] == false
-            if g[u.x, u.y] == Inf  
-                break
+        if permanent[u.x, u.y] == false #on vérifie que le noeuds ne soit pas déjà traité
+            if g[u.x, u.y] == Inf  #si le cout est toujours inf c'est que tous les noeuds restant sont inaxessible 
+                break 
             end
             
-            permanent[u.x, u.y] = true
+            permanent[u.x, u.y] = true #on marque u comme traité 
             nb_visite += 1
             
             if u == A
@@ -314,11 +314,11 @@ function Astar(fname::String, D::Cord, A::Cord)
             filter!(v -> map[v.x, v.y] != Inf, voisin)
             
             for v in voisin
-                nouveau_cout = g[u.x, u.y] + map[v.x, v.y]  
+                nouveau_cout = g[u.x, u.y] + map[v.x, v.y]   #calcul du cout de u à v
                 
-                if nouveau_cout < g[v.x, v.y]  
+                if nouveau_cout < g[v.x, v.y]  #on met à jour le nouveau cout si c'est mieux 
                     g[v.x, v.y] = nouveau_cout  
-                    dist[v] = nouveau_cout + h(v, A)
+                    pq[v] = nouveau_cout + h(v, A)
                     precedent[v] = u
                 end
             end
@@ -372,21 +372,21 @@ function Glouton(fname::String, D::Cord, A::Cord)
     g = fill(Inf, size(map))
     g[D.x, D.y] = 0.0
     
-    dist = PriorityQueue{Cord, Float64}()
+    pq = PriorityQueue{Cord, Float64}()
     for i in 1:size(map,1)
         for j in 1:size(map,2)
-            dist[Cord(i,j)] = Inf
+            pq[Cord(i,j)] = Inf
         end
     end
     
     permanent = fill(false, size(map))
     precedent = Dict{Cord, Cord}()
-    dist[D] = h(D, A)
+    pq[D] = h(D, A)
     nb_visite = 0
     
-    while !isempty(dist)
-        (u, c_u) = peek(dist)
-        dequeue!(dist)
+    while !isempty(pq)
+        (u, c_u) = peek(pq)
+        dequeue!(pq)
         
         if permanent[u.x, u.y] == false
             if g[u.x, u.y] == Inf 
@@ -415,7 +415,7 @@ function Glouton(fname::String, D::Cord, A::Cord)
                 
                 if nouveau_cout < g[v.x, v.y]  
                     g[v.x, v.y] = nouveau_cout  
-                    dist[v] =  h(v, A)
+                    pq[v] =  h(v, A)
                     precedent[v] = u
                 end
             end
