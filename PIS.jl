@@ -338,6 +338,7 @@ function Astar(fname::String, D::Cord, A::Cord)
     end
     push!(chemin, D)
     
+    
     s = ""
     d = 0
     for i in chemin
@@ -463,5 +464,7 @@ end
 function main() 
     #Glouton("test.map",Cord(1,4),Cord(10,1))
 
-  BFS("map/dao-map/brc101d.map",Cord(279,1),Cord(476,25))
+
+    Astar("test.map",Cord(10,1),Cord(5,2))
+  #Astar("map/dao-map/brc101d.map",Cord(279,1),Cord(476,25))
 end
