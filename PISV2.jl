@@ -10,21 +10,21 @@ end
 #structure qui représente un robot, chaque robot aura un identifiant différent 
 struct Robot 
     ID::Int64
-    t::Int64
+    t::Float64
     D::Cord
     A::Cord
 end
 
 #structure intervalle tel que la valeur deb est incluse et la valeur fin est exclu
 struct Intervalle
-    deb::Int64
-    fin::Int64
+    deb::Float64
+    fin::Float64
 end
 
 #structure noeud qui sera utilisé dans A* 
 struct Noeud 
     pos::Cord
-    temps::Int64
+    temps::Float64
 end
 
 
@@ -85,7 +85,7 @@ end
 
 
 #fonction de recherche dichotomique qui en fonction d'un vecteur d'intervalle et d'un temps t, retourne l'intervalle qui contient t s'il existe et l'indice de l'intervalle dans le tableau
-function dicho_ind_i(V::Vector{Intervalle},t::Int64)
+function dicho_ind_i(V::Vector{Intervalle},t::Float64)
     gauche = 1
     droite = length(V)
     while gauche<=droite
@@ -103,7 +103,7 @@ function dicho_ind_i(V::Vector{Intervalle},t::Int64)
 end
 
 #pareil qu'au dessus mais retourne juste l'intervalle et plus l'indice de l'intervalle
-function dicho_i(V::Vector{Intervalle},t::Int64)
+function dicho_i(V::Vector{Intervalle},t::Float64)
     gauche = 1
     droite = length(V)
     while gauche<=droite
@@ -114,50 +114,58 @@ function dicho_i(V::Vector{Intervalle},t::Int64)
         elseif t>=inter.fin 
             gauche=milieu + 1
         else 
+            println("dicho fini")
             return inter
         end
     end
+    println("dicho fini")
     return nothing
 end
 
 
 
 #fonction collision qui vérifie si pour un temps t et une position, la place est libre 
-function est_collision(pos::Cord,t::Int64,reserv::Reservation,c::Float64)
+function est_collision(pos::Cord,t::Float64,reserv::Reservation,c::Float64)
     if !haskey(reserv.i_sur,pos)
         return false
     end
     V=reserv.i_sur[pos]
     I=dicho_i(V,t)
     if I === nothing
+        println("collision fini")
         return true
     elseif t+c>I.fin
+        println("collision fini")
         return true
     end
+    println("collision fini")
     return false
 end
 
 
 #fonction swap qui retourne vrai s'il y a un swap entre la position u et la position v, 
-function est_swap(u::Cord,v::Cord,t::Int64,reserv::Reservation) #on veut aller de u -> v donc on regarde de v -> u 
-    if !haskey(reserv.arete,(v,u))
+function est_swap(u::Cord,v::Cord,t::Float64,reserv::Reservation) #on veut aller de u -> v donc on regarde de v -> u 
+    if !haskey(reserv.aretes,(v,u))
+        println("swap fini")
         return false
     end 
-    V=reserv.arete[(v,u)]
+    V=reserv.aretes[(v,u)]
     I=dicho_i(V,t)
     if I === nothing
+        println("swap fini")
         return false
     end
+    println("swap fini")
     return true
 end
 
 
 #fonction insérer intervalle, qui prenant remplace l'intervalle à l'indice ind par les deux autres intervalles (on coupe l'intervalle de base en 2 tout en enlevant le temps de 
 #passage du robot)
-function inserer_intervalle(V::Vector{Intervalle},I1::Intervalle,I2::Intervalle,ind::Int64)
+function inserer_intervalle!(V::Vector{Intervalle},I1::Intervalle,I2::Intervalle,ind::Int64)
     V[ind]=I1
     insert!(V,ind+1,I2)
-    return V
+    println("inserer intervalle fini")
 end
 
 
@@ -172,7 +180,7 @@ function modif_reservation!(reserv::Reservation,chemin::Vector{Noeud},map::Matri
         c=map[pos.x, pos.y]
 
         if !haskey(reserv.i_sur, pos)
-            reserv.i_sur[pos] = [Intervalle(0, typemax(Int64))]
+            reserv.i_sur[pos] = [Intervalle(0, Inf)]
         end
         
         ind,I = dicho_ind_i(reserv.i_sur[pos],t)
@@ -189,7 +197,7 @@ function modif_reservation!(reserv::Reservation,chemin::Vector{Noeud},map::Matri
             inserer_intervalle!(reserv.i_sur[pos], I1, I2, ind)
         end
 
-        cle = (pos, n_sui.pos)
+        cle = (pos, next_n.pos)
         if !haskey(reserv.aretes, cle)
             reserv.aretes[cle] = Vector{Intervalle}()
         end
@@ -201,6 +209,9 @@ function modif_reservation!(reserv::Reservation,chemin::Vector{Noeud},map::Matri
     dernier = chemin[end]
     pos     = dernier.pos
     t       = dernier.temps
+    if !haskey(reserv.i_sur, pos) 
+            reserv.i_sur[pos] = [Intervalle(0, Inf)]
+    end
 
     ind, I = dicho_ind_i(reserv.i_sur[pos], t)
    if t == I.deb && I.fin == Inf      
@@ -213,6 +224,7 @@ function modif_reservation!(reserv::Reservation,chemin::Vector{Noeud},map::Matri
     else                               
         reserv.i_sur[pos][ind] = Intervalle(I.deb, t)
     end
+    println("modif reservation fini")
 end
 
 #fonction heuristique pour l'algo A* et glouton 
@@ -266,10 +278,10 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
                 break
             end
             
-            voisin = [Cord(u.x, u.y-1),
-                      Cord(u.x-1, u.y),
-                      Cord(u.x, u.y+1),
-                      Cord(u.x+1, u.y)]
+            voisin = [Cord(u.pos.x, u.pos.y-1),
+                      Cord(u.pos.x-1, u.pos.y),
+                      Cord(u.pos.x, u.pos.y+1),
+                      Cord(u.pos.x+1, u.pos.y)]
             
             filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
             filter!(v -> map[v.x, v.y] != Inf, voisin)
@@ -279,6 +291,7 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
                 t_arr=u.temps + cout_deplacement
                 nouveau_cout = g[u] + cout_deplacement
                 
+                
                 est_collision(v, t_arr, reserv, cout_deplacement) && continue
                 est_swap(u.pos, v, u.temps, reserv) && continue
 
@@ -286,7 +299,7 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
                 noeud_v=Noeud(v,t_arr)
                 if !haskey(g,noeud_v) || nouveau_cout<g[noeud_v]
                         g[noeud_v]=nouveau_cout
-                        pq[noeud_v]=nouveau_cout + h(v.pos,A)
+                        pq[noeud_v]=nouveau_cout + h(v,A)
                         precedent[noeud_v]=u
                 end
 
@@ -301,12 +314,13 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
 
     chemin=Vector{Noeud}()
     courant = noeud_arr
-    while courant!=noeud_dep
+    while courant!=n_dep
         push!(chemin,courant)
         courant=precedent[courant]
     end
     push!(chemin, n_dep)
     reverse!(chemin)
+    println("Astar fini")
     return chemin
 end
 
@@ -326,6 +340,17 @@ function SIPP(fname::String,R::Vector{Robot})
         end
     end
 
-    return Route
+    return route
     
+end
+
+
+function main()
+    r1=Robot(1,0,Cord(1,19),Cord(11,19))
+    r2=Robot(2,2,Cord(11,19),Cord(1,19))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    route = SIPP("test2.map",R)
+    print(route)
 end
