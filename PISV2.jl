@@ -162,7 +162,7 @@ end
 
 
 
-#fonction modif_reservation qui modifie la reservation en fonction d'un vecteur de noeud (qui représente en faite)
+#fonction modif_reservation qui modifie la reservation en fonction d'un vecteur de noeud (qui représente le chemin du dernier robot)
 function modif_reservation!(reserv::Reservation,chemin::Vector{Noeud},map::Matrix{Float64})
     D = chemin[1].pos
     A = chemin[end].pos
@@ -174,7 +174,7 @@ function modif_reservation!(reserv::Reservation,chemin::Vector{Noeud},map::Matri
         pos=n.pos
         c=map[pos.x, pos.y]
 
-        if pos == D || pos == A  #ici on ne traite plus les portes sinon cela créer des colisions et si deux robots doivent aller au même endroit -> problème
+        if pos == D || pos == A  #ici on ne traite plus les portes sinon cela créer des colisions et si deux robots doivent aller au même endroit 
             continue
         end
 
@@ -214,7 +214,7 @@ end
 function afficher_map(m::Matrix{String})
     for i in 1:size(m, 1)
         for j in 1:size(m, 2)
-            print(rpad(m[i,j], 4))
+            print(rpad(m[i,j], 4)) #rppad complète chaque cellule de la matrice avec des espaces pour atteindre une longueur donnée (4 ici)
         end
         println()
     end
@@ -239,15 +239,15 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
         return nothing
     end
 
-    g=Dict{Noeud,Float64}()
-    pq=PriorityQueue{Noeud,Float64}()
-    permanent=Set{Noeud}()
-    precedent=Dict{Noeud,Noeud}()
-    noeud_arr=nothing
+    g=Dict{Noeud,Float64}() #ici on stocke les cout réel depuis le départ
+    pq=PriorityQueue{Noeud,Float64}() #noeud à visiter avec priorité g(n) + h(n)
+    permanent=Set{Noeud}() #ensemble des noeuds déjà traité
+    precedent=Dict{Noeud,Noeud}() #pour reconstruire le chemin à la fin 
+    noeud_arr=nothing #test si on a pas trouvé de chemin à la fin de la boucle 
 
     n_dep=Noeud(D,t_dep)
     g[n_dep]=0
-    pq[n_dep]=h(D,A)
+    pq[n_dep]=h(D,A)  #car g = 0
 
     while !isempty(pq)
         (u, c_u) = peek(pq)
@@ -270,8 +270,8 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
                       Cord(u.pos.x, u.pos.y+1),
                       Cord(u.pos.x+1, u.pos.y)]
             
-            filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin)
-            filter!(v -> map[v.x, v.y] != Inf, voisin)
+            filter!(v -> 1 <= v.x <= size(map,1) && 1 <= v.y <= size(map,2), voisin) #on enlève si on sort de la map
+            filter!(v -> map[v.x, v.y] != Inf, voisin) #on enlève si cout est infini, donc position impossible à atteindre
             
             for v in voisin
                 cout_deplacement=map[v.x,v.y]
@@ -284,7 +284,7 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
 
 
                 noeud_v=Noeud(v,t_arr)
-                if !haskey(g,noeud_v) || nouveau_cout<g[noeud_v]
+                if !haskey(g,noeud_v) || nouveau_cout<g[noeud_v] #soit le noeud n'a jamais été visité soit son nouveau cout est plus interessant 
                         g[noeud_v]=nouveau_cout
                         pq[noeud_v]=nouveau_cout + h(v,A)
                         precedent[noeud_v]=u
@@ -303,7 +303,7 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
     visual=fill(".",size(map))#si le robot revient sur ses pas les anciens temps sur la matrice seront effacés, le robot ne fait pas de sur place
     chemin=Vector{Noeud}()
     courant = noeud_arr
-    while courant!=n_dep
+    while courant!=n_dep #on reconstruit le chemin
         push!(chemin,courant)
         visual[courant.pos.x,courant.pos.y]=string(courant.temps)
         courant=precedent[courant] 
@@ -314,15 +314,15 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
     return chemin,visual
 end
 
-
+#fait A* robot par robot, met à jour les intervalles sur (collisions) et aretes (swap) apres chaque robot 
 function SIPP(fname::String,R::Vector{Robot})
     map=lire_map(fname)
-    sort!(R,by = r -> r.t)
-    route = Dict{Int64,Vector{Noeud}}()
+    sort!(R,by = r -> r.t) #on trie par temps pour traité les robots qui arrive en premier avant
+    route = Dict{Int64,Vector{Noeud}}() #stock pour chaque robot (identifiant) le vecteur de noeuds représentant le chemin du robot
     reserv=Reservation()
 
     for robot in R
-        result = Astar(robot,reserv,map)
+        result = Astar(robot,reserv,map) #on récupère la matrice et le vecteur du chemin 
         if result  !== nothing
             chemin,visual = result
             println("chemin du robot : ",robot.ID)
