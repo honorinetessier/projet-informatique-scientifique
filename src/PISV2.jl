@@ -298,7 +298,7 @@ function Astar(robot::Robot,reserv::Reservation,map::Matrix{Float64})
         println("aucun chemin trouvé :(")
         return nothing
     else 
-        println("temps : ",noeud_arr.temps)
+        println("temps du robot ",robot.ID," : ",noeud_arr.temps)
     end
 
 
@@ -328,7 +328,7 @@ function SIPP(fname::String,R::Vector{Robot})
         if result  !== nothing
             chemin,visual = result
             println("chemin du robot : ",robot.ID)
-            #afficher_map(visual)
+            afficher_map(visual)
             route[robot.ID] = chemin
             modif_reservation!(reserv,chemin,map)
         else
@@ -342,6 +342,62 @@ end
 
 
 function main()
+    #test sans collision sur map test1
+    #=
+    r1 = Robot(1,0,Cord(1,19),Cord(11,19))
+    r2 = Robot(2,0,Cord(1,34),Cord(1,14))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    route=SIPP("test/test1.map",R)
+    print(route)
+    =#
+
+    #test avec collision sur map test1
+    #=
+    r1 = Robot(1,0,Cord(1,19),Cord(11,19))
+    r2 = Robot(2,2,Cord(11,19),Cord(1,19))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    route=SIPP("test/test1.map",R)
+    print(route)
+    =#
+
+    #test avec swap sur map test1
+    #=
+    r1 = Robot(1,1,Cord(1,19),Cord(11,19))
+    r2 = Robot(2,2,Cord(11,19),Cord(1,19))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    route=SIPP("test/test1.map",R)
+    print(route)
+    =#
+
+    #test avec collision sur map test2
+    #=
+    r1 = Robot(1,0,Cord(1,19),Cord(11,19))
+    r2 = Robot(2,2,Cord(11,19),Cord(1,19))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    route=SIPP("test/test2.map",R)
+    print(route)
+    =#
+
+    #test avec swap sur map test2
+    #=
+    r1 = Robot(1,1,Cord(1,19),Cord(11,19))
+    r2 = Robot(2,2,Cord(11,19),Cord(1,19))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    route=SIPP("test/test2.map",R)
+    print(route)
+    =#
+
+    # test avec plusieurs robot sur map test1
     #=
     r1=Robot(1,0,Cord(1,19),Cord(11,19))
     r2=Robot(2,2,Cord(11,19),Cord(1,19))
@@ -356,14 +412,37 @@ function main()
     push!(R,r4)
     push!(R,r5)
     push!(R,r6)
-    route = SIPP("test2.map",R)
+    route = SIPP("test/test1.map",R)
     print(route)
     =#
+
+    #test avec plusieurs robot sur map test2
+    #=
+    r1=Robot(1,0,Cord(1,19),Cord(11,19))
+    r2=Robot(2,2,Cord(11,19),Cord(1,19))
+    r3=Robot(3,1,Cord(11,14),Cord(1,34))
+    r4=Robot(4,0,Cord(1,14),Cord(1,34))
+    r5=Robot(5,1,Cord(1,34),Cord(1,14))
+    r6=Robot(6,21,Cord(11,34),Cord(1,34))
+    R=Vector{Robot}()
+    push!(R,r1)
+    push!(R,r2)
+    push!(R,r3)
+    push!(R,r4)
+    push!(R,r5)
+    push!(R,r6)
+    route = SIPP("test/test2.map",R)
+    print(route)
+    =#
+
+    # test sur grande instance 
+    #=
     r1=Robot(1,0,Cord(189,193),Cord(226,437))
     r2=Robot(2,0,Cord(226,437),Cord(189,193))
     R=Vector{Robot}()
     push!(R,r1)
     push!(R,r2)
-    route=SIPP("map/wc3maps512-map/theglaive.map",R)
+    route=SIPP("test/theglaive.map",R)
     print(route)
+    =#
 end

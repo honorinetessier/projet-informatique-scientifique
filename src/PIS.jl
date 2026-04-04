@@ -20,23 +20,6 @@ gestion du git :
 =#
 
 
-#= PARTIE 1 (40h)
--prise en main du langage Julia
--regard fouillé sur des qustions relarives à la performance d'un code Julia
--conception de votre réponse à la problèmatique d'étude
--mise en oeuvre de votre réponse sous la forme d'une solution logicielle
--validation technique appuyée par l'élaboration de tests
-
-
-    PARTIE 2 (35h)
--adapatation de votre production au regard de l'évolution qui sera dévoillée à la mi-parcours
--receuil des données dans la collection indiquée pour vos expérimentations numériques
--campagne rigoureuse d'expérimentations numériques des algorithmes mis en oeuvre
--analyse et discussions des différentes approches et version d'algorithmes développés et évalués au regard des expérimentations numériques
--élaboration du matériel pour la défense (modalités exposées à mis-parcours)
-=#
-
-
 #objectif : créer une matrice à partir de la map ou chaque case contient un symbole 
 #https://www.geeksforgeeks.org/julia/opening-and-reading-a-file-in-julia/ --- lecture de fichier 
 #https://en.wikibooks.org/wiki/Introducing_Julia/Dictionaries_and_sets --- dictionnaire
