@@ -343,7 +343,6 @@ end
 
 function main()
     #test sans collision sur map test1
-    #=
     r1 = Robot(1,0,Cord(1,19),Cord(11,19))
     r2 = Robot(2,0,Cord(1,34),Cord(1,14))
     R=Vector{Robot}()
@@ -351,7 +350,6 @@ function main()
     push!(R,r2)
     route=SIPP("test/test1.map",R)
     print(route)
-    =#
 
     #test avec collision sur map test1
     #=

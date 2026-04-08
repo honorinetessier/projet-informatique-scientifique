@@ -2,7 +2,7 @@
 
 ## Description
 Ce projet est divisé en deux parties :
-- PISV1 : implémentation d’algorithmes de recherche de chemin
+- PIS : implémentation d’algorithmes de recherche de chemin
 - PISV2 : extension avec gestion de robots
 
 ---
@@ -42,5 +42,5 @@ Cette partie ajoute la gestion de robots.
 - `map/` : fichiers de cartes  
 - `test/` : cartes de test (vu en cours)  
 - `res/` : résultats et exemples d’exécution  
-
+- `pseudocode+reflexion/` : brouillons pour les deux parties du projet (choix d'implémentation + pseudocode)
 
